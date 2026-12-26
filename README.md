@@ -4,7 +4,7 @@
 
 将 SMPL 人体动作转换为 A3 Ultra 的 29 维策略动作。第 **32,000** 轮 ONNX 策略以 **50 Hz** 在 MuJoCo 中闭环运行，支持回放已录制的动作，也可接入 PICO 4 Ultra 全身追踪。
 
-[模型下载 · Step 32,000](https://github.com/123tthh/A3_smpl_encoder/releases/tag/step-032000) · [推理接口](weights/README.md) · [关节顺序与输入布局](weights/interface.json) · [SHA-256](weights/SHA256SUMS)
+[PICO 接入与 MuJoCo 演示](docs/pico.md) · [模型下载 · Step 32,000](https://github.com/123tthh/A3_smpl_encoder/releases/tag/step-032000) · [ONNX 接口](weights/README.md) · [关节顺序与输入布局](weights/interface.json) · [SHA-256](weights/SHA256SUMS)
 
 [![A3 Ultra 在 Isaac Lab 中表演空拳、深蹲和街舞转身](docs/media/a3-motions.gif)](https://github.com/123tthh/A3_smpl_encoder/releases/download/step-032000/A3_32000_ONNX_demo.mp4)
 
@@ -39,14 +39,25 @@ python weights/check_onnx.py --batch 32
 
 左侧是录制的 SMPL 参考骨架，青色表示人体左侧，橙色表示右侧。右侧是 A3 Ultra，策略根据参考动作和机器人的仿真反馈逐步计算动作。
 
-### 离线回放
+### 运行独立示例（无需头显和采集数据）
 
-在 Linux 上准备 Git LFS、g++、Eigen 3 和图形驱动。[bootstrap.sh](scripts/bootstrap.sh) 会按指定提交获取上游资产，请先配置上游要求的访问权限。将示例路径换成自己的 Parquet 文件。
+在 Linux 上准备 Git LFS、g++、Eigen 3 和图形驱动。[bootstrap.sh](scripts/bootstrap.sh) 会按指定提交获取上游资产，请先配置上游要求的访问权限。
 
 ```bash
+export A3_PYTHON="$(command -v python)"
 python -m pip install -r requirements-sim.txt
 bash scripts/bootstrap.sh --sim-only
 python weights/download.py onnx
+./scripts/pico_demo.sh --example
+```
+
+合成骨架在 6 秒内依次举起左臂、右臂和双臂，ONNX 策略闭环驱动仿真机器人 300 步。无桌面时可加 `--headless`。详见[环境配置、标定、录制与排障](docs/pico.md)。
+
+### 离线回放
+
+将示例路径换成自己的录制文件。
+
+```bash
 ./scripts/pico_demo.sh --input /path/to/episode_000000.parquet
 ```
 
@@ -72,6 +83,8 @@ Parquet 需包含 50 Hz 的 `timestamp`、`teleop.smpl_joints`、`teleop.body_qu
 已用实录 SMPL 文件和模拟 XR 数据包测试。实际佩戴时的追踪精度与端到端时延仍待测量。
 
 ### 策略输入与时序
+
+合并策略的输入为 `obs_dict [B,1770]`，输出为 `action [B,29]`，均为 `float32`。详见[可运行的 Python 示例与特征布局](weights/README.md)和[关节顺序](weights/interface.json)。
 
 合并模型按顺序接收 840 维 SMPL 参考和 930 维本体历史。前者包含当前帧与未来 9 帧，后者包含 10 帧仿真反馈。实时模式为此缓存 180 ms 的参考数据，断流超过 100 ms 时复位。每次策略更新对应 20 个 1 ms 的 MuJoCo 物理步。
 

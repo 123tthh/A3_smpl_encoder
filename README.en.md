@@ -4,7 +4,7 @@
 
 Track SMPL human motion with a 29-dimensional action policy for A3 Ultra. The **step 32,000** ONNX policy runs in a **50 Hz** closed loop in MuJoCo. Replay recorded motion or connect a PICO 4 Ultra for full-body input.
 
-[Download models · Step 32,000](https://github.com/123tthh/A3_smpl_encoder/releases/tag/step-032000) · [Inference guide (Chinese)](weights/README.md) · [Joint order and input layout](weights/interface.json) · [SHA-256](weights/SHA256SUMS)
+[PICO setup and MuJoCo demo](docs/pico.en.md) · [Download models · Step 32,000](https://github.com/123tthh/A3_smpl_encoder/releases/tag/step-032000) · [ONNX interface](weights/README.en.md) · [Joint order and input layout](weights/interface.json) · [SHA-256](weights/SHA256SUMS)
 
 [![A3 Ultra shadow boxing, squatting and turning in a hip-hop routine in Isaac Lab](docs/media/a3-motions.gif)](https://github.com/123tthh/A3_smpl_encoder/releases/download/step-032000/A3_32000_ONNX_demo.mp4)
 
@@ -39,14 +39,25 @@ Both checks should end with `PASS`. The script compares ONNX outputs against PyT
 
 The left panel shows the recorded SMPL reference. Teal marks the person’s left side and orange marks the right. On the right, the policy drives A3 Ultra using the reference motion and feedback from the simulated robot at each step.
 
-### Replay a recording
+### Run without a headset or dataset
 
-On Linux, install Git LFS, g++, Eigen 3 and a graphics driver. Set up access to the upstream assets before running [bootstrap.sh](scripts/bootstrap.sh), which fetches pinned revisions. Replace the example path with your own Parquet file.
+On Linux, install Git LFS, g++, Eigen 3 and a graphics driver. Set up access to the upstream assets before running [bootstrap.sh](scripts/bootstrap.sh), which fetches pinned revisions.
 
 ```bash
+export A3_PYTHON="$(command -v python)"
 python -m pip install -r requirements-sim.txt
 bash scripts/bootstrap.sh --sim-only
 python weights/download.py onnx
+./scripts/pico_demo.sh --example
+```
+
+The synthetic skeleton raises its left arm, right arm and both arms over six seconds. The ONNX policy drives the simulated robot for 300 steps. For a terminal-only check, append `--headless`. See [setup, calibration, recording and troubleshooting](docs/pico.en.md).
+
+### Replay a recording
+
+Replace the path with your own recording.
+
+```bash
 ./scripts/pico_demo.sh --input /path/to/episode_000000.parquet
 ```
 
@@ -72,6 +83,8 @@ After setting up the simulator above, run these commands on Ubuntu 24.04 x86-64.
 Tests covered recorded SMPL files and simulated XR packets. Tracking accuracy and end-to-end latency with a headset wearer still need to be measured.
 
 ### Policy inputs and timing
+
+The combined policy accepts `obs_dict [B,1770]` and returns `action [B,29]`. Both are `float32`. See the [runnable Python example and feature layout](weights/README.en.md) and [joint order](weights/interface.json).
 
 The combined model takes 840 SMPL features followed by 930 proprioceptive features. The reference spans the current frame and nine future frames. The history covers ten frames of simulated feedback. Live mode buffers 180 ms of reference data and resets after a gap longer than 100 ms. MuJoCo advances by twenty 1 ms physics steps per policy update.
 

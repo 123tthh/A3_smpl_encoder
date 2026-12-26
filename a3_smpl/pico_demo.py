@@ -26,10 +26,14 @@ def output(path):
     return p
 
 
+def reference_frames(rows):
+    for i, w in enumerate(windows(rows)):
+        yield i * PERIOD_NS, w, 0
+
+
 def replay(path):
     if path.suffix == ".parquet":
-        for i, w in enumerate(windows(parquet(path))):
-            yield i * PERIOD_NS, w, 0
+        yield from reference_frames(parquet(path))
     else:
         with np.load(path, allow_pickle=False) as z:
             refs, stamps, segments = z["windows"], z["reference_ns"], z["segment"]
@@ -165,6 +169,9 @@ def main():
     source.add_argument(
         "--input", type=Path, help="LeRobot parquet or saved reference NPZ"
     )
+    source.add_argument(
+        "--example", action="store_true", help="Run six seconds of synthetic arm raises"
+    )
     source.add_argument("--task", choices=["toy", "basket"], default="basket")
     parser.add_argument(
         "--record",
@@ -196,11 +203,14 @@ def main():
     if len(set(targets)) != len(targets):
         parser.error("Output filenames must differ")
     live = viewer = video = None
-    source_name = (
-        "XRoboToolkit"
-        if args.live
-        else str(args.input or episode("skill2" if args.task == "toy" else "skill3"))
-    )
+    if args.live:
+        source_name = "XRoboToolkit"
+    elif args.example:
+        source_name = "Synthetic arm raises"
+    else:
+        source_name = str(
+            args.input or episode("skill2" if args.task == "toy" else "skill3")
+        )
     print(f"A3 Ultra 089 | ONNX 32000 CPU | {source_name}")
     sim = Simulation()
     m, d = sim.model, sim.data
@@ -237,6 +247,10 @@ def main():
             print(
                 "Select Full Body + Send. Stand still for calibration. B to recenter."
             )
+        elif args.example:
+            from .pico_example import example_rows
+
+            iterator = reference_frames(example_rows())
         else:
             iterator = stack.enter_context(closing(replay(Path(source_name))))
         start = deadline = time.monotonic()
@@ -260,7 +274,9 @@ def main():
                     if frame is None:
                         break
                     frames = [frame]
-                    status = "REPLAY  |  ONNX 32000  |  50 Hz"
+                    status = (
+                        "EXAMPLE" if args.example else "REPLAY"
+                    ) + "  |  ONNX 32000  |  50 Hz"
                 for stamp, window, part in frames:
                     if part != segment:
                         sim.reset()

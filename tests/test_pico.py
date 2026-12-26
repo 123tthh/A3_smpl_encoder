@@ -232,3 +232,36 @@ def test_live_recenter_loss_and_recovery(monkeypatch):
     assert not advance(2)
     assert capture.segment == 2
     assert capture.stream.calibration is None
+
+
+def test_example_closed_loop_without_user_data(monkeypatch, tmp_path):
+    """The public demo needs the simulation assets and policy, no PICO or episodes."""
+    from a3_smpl.pico import SONIC
+
+    if (
+        not (SONIC / "gear_sonic/data").is_dir()
+        or not (SHARE / "models/model_step_032000_smpl.onnx").is_file()
+    ):
+        pytest.skip("Install simulation assets and the ONNX policy for this test")
+    for name in ("mujoco", "torch", "onnxruntime", "zmq"):
+        pytest.importorskip(name)
+    from a3_smpl import pico_demo
+
+    def no_episode(task):
+        pytest.fail(f"Unexpected data lookup for {task}")
+
+    monkeypatch.setattr(pico_demo, "episode", no_episode)
+    record = tmp_path / "example.npz"
+    monkeypatch.setattr(
+        "sys.argv", ["pico_demo", "--example", "--headless", "--record", str(record)]
+    )
+    pico_demo.main()
+    with np.load(record, allow_pickle=False) as z:
+        assert z["action"].shape == (300, 29)
+        assert np.isfinite(z["action"]).all()
+        assert z["xr_pose"].shape == (0, 24, 7)
+        np.testing.assert_array_equal(z["reference_ns"], np.arange(300) * PERIOD_NS)
+        assert z["windows"].shape == (300, 10, 82)
+        wrists = z["windows"][[50, 150, 250], 0, :72].reshape(3, 24, 3)[:, 20:22, 2]
+        np.testing.assert_array_equal(wrists > 0, [[1, 0], [0, 1], [1, 1]])
+        assert np.min(z["qpos"][:, 2]) > 0.8
