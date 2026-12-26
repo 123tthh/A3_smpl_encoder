@@ -1,25 +1,85 @@
 # A3 Ultra · SMPL Encoder
 
+**简体中文** · [English](README.en.md)
+
+将 SMPL 人体动作转换为 A3 Ultra 的 29 维策略动作。第 **32,000** 轮 ONNX 策略以 **50 Hz** 在 MuJoCo 中闭环运行，支持回放已录制的动作，也可接入 PICO 4 Ultra 全身追踪。
+
 [模型下载 · Step 32,000](https://github.com/123tthh/A3_smpl_encoder/releases/tag/step-032000) · [推理接口](weights/README.md) · [关节顺序与输入布局](weights/interface.json) · [SHA-256](weights/SHA256SUMS)
 
-将人体 SMPL 动作转换为 A3 Ultra 的 29 维策略动作。仓库包含数据配对、重定向、SONIC 联合训练、模型导出、ONNX 验证，以及 PICO 4 Ultra 全身输入和 MuJoCo 闭环演示。模型面向 **089 刚性脚仿真**。仅供仿真研究，未在实体机器人上验证。
+[![A3 Ultra 在 Isaac Lab 中表演空拳、深蹲和街舞转身](docs/media/a3-motions.gif)](https://github.com/123tthh/A3_smpl_encoder/releases/download/step-032000/A3_32000_ONNX_demo.mp4)
 
-## 快速验证
+## 演示视频
 
-使用 Python 3.11。在项目根目录运行下列命令。模型通过 GitHub Releases 分发，下载脚本逐个核对 SHA-256。
+| 下载 MP4 · 50 fps | 仿真环境 | 时长 | 分辨率 |
+|---|---|---:|---:|
+| [14 段动作合集](https://github.com/123tthh/A3_smpl_encoder/releases/download/step-032000/A3_32000_ONNX_demo.mp4) | Isaac Lab · ONNX 闭环 | 1 分 33 秒 | 1920 × 1080 |
+| [左臂前伸与转身](https://github.com/123tthh/A3_smpl_encoder/releases/download/step-032000/A3_32000_smpl_basket.mp4) | MuJoCo · SMPL 与 A3 对照 | 15 秒 | 960 × 640 |
+| [右手前伸](https://github.com/123tthh/A3_smpl_encoder/releases/download/step-032000/A3_32000_smpl_toy.mp4) | MuJoCo · SMPL 与 A3 对照 | 17 秒 | 960 × 640 |
+
+三段视频均使用离线动作参考，展示 **089 刚性脚模型**的仿真结果。PICO 实时佩戴效果和实体机器人运行效果尚未验证。
+
+## 快速验证 ONNX
+
+使用 Python 3.11 即可在 CPU 上验证。下载脚本从 GitHub Releases 获取模型，逐个核对 SHA-256。
 
 ```bash
 git clone https://github.com/123tthh/A3_smpl_encoder.git
 cd A3_smpl_encoder
 python -m pip install numpy onnxruntime
-python weights/download.py
+python weights/download.py onnx
 python weights/check_onnx.py --batch 1
 python weights/check_onnx.py --batch 32
 ```
 
-只需 ONNX 可以运行 `python weights/download.py onnx`，只需 PyTorch 可以运行 `python weights/download.py pt`。验证使用 32 组合成数值样例和 PyTorch 参考结果，不需要采集数据、仿真环境或显卡。
+两次测试都应以 `PASS` 结束。脚本使用仓库中的 32 组合成样例，将 ONNX 输出与 PyTorch 参考结果对比，无需显卡、仿真环境或采集数据。
+
+## MuJoCo 动作跟踪
+
+[![左侧为录制的 SMPL 骨架，右侧为 A3 Ultra 在 MuJoCo 中跟随转身](docs/media/smpl-tracking.gif)](https://github.com/123tthh/A3_smpl_encoder/releases/download/step-032000/A3_32000_smpl_basket.mp4)
+
+左侧是录制的 SMPL 参考骨架，青色表示人体左侧，橙色表示右侧。右侧是 A3 Ultra，策略根据参考动作和机器人的仿真反馈逐步计算动作。
+
+### 离线回放
+
+在 Linux 上准备 Git LFS、g++、Eigen 3 和图形驱动。[bootstrap.sh](scripts/bootstrap.sh) 会按指定提交获取上游资产，请先配置上游要求的访问权限。将示例路径换成自己的 Parquet 文件。
+
+```bash
+python -m pip install -r requirements-sim.txt
+bash scripts/bootstrap.sh --sim-only
+python weights/download.py onnx
+./scripts/pico_demo.sh --input /path/to/episode_000000.parquet
+```
+
+Parquet 需包含 50 Hz 的 `timestamp`、`teleop.smpl_joints`、`teleop.body_quat_w`、`teleop.left_wrist_joints` 和 `teleop.right_wrist_joints`。详见[特征转换](a3_smpl/pico.py)。
+
+- 添加 `--headless` 可关闭图形窗口。
+- 添加 `--record recordings/take.npz` 可保存参考窗口和仿真轨迹。
+- 运行 `./scripts/pico_demo.sh --input recordings/take.npz` 可用录制的参考重新推理。
+
+### 接入 PICO 4 Ultra
+
+完成上面的仿真环境配置后，在 Ubuntu 24.04 x86-64 上执行以下命令。安装脚本按需下载 [XRoboToolkit](https://github.com/XR-Robotics/XRoboToolkit-Unity-Client) PC Service 和 SDK 到用户目录。
+
+```bash
+./scripts/install_pico.sh
+./scripts/pico_live.sh
+```
+
+1. 戴好头显，使用双手柄和两枚已校准的脚踝追踪器。
+2. 在头显中连接同一局域网内的 PC Service，选择 **Full Body**，打开 **Send**。
+3. 站稳一秒完成初始标定。需要重新标定时，按右手柄 **B** 键。
+
+已用实录 SMPL 文件和模拟 XR 数据包测试。实际佩戴时的追踪精度与端到端时延仍待测量。
+
+### 策略输入与时序
+
+合并模型按顺序接收 840 维 SMPL 参考和 930 维本体历史。前者包含当前帧与未来 9 帧，后者包含 10 帧仿真反馈。实时模式为此缓存 180 ms 的参考数据，断流超过 100 ms 时复位。每次策略更新对应 20 个 1 ms 的 MuJoCo 物理步。
+
+**仅供仿真研究。** 29 维输出需要经过关节映射、动作缩放、默认角偏置和踝腰闭链求解。请勿将原始输出直接发送给电机。
 
 ## 权重
+
+运行 `python weights/download.py pt` 下载 PyTorch 权重，或运行 `python weights/download.py` 下载全部六个模型。
 
 | 文件 | 内容 |
 |---|---|
@@ -40,35 +100,11 @@ value = torch.load("weights/models/a3_step_032000_value.pt", map_location="cpu",
 print(policy["global_step"], len(policy["policy_state_dict"]), len(value["value_state_dict"]))
 ```
 
-安装 PyTorch 和 ONNX 后，可以执行以下命令重新导出至新目录。
+安装 PyTorch 和 ONNX 后，可以重新导出至新目录。
 
 ```bash
 python weights/export_models.py weights/models/a3_step_032000_policy.pt tmp/export
 ```
-
-## MuJoCo 和 PICO
-
-Linux 环境需要 Git LFS、g++、Eigen 3 及可用的图形驱动。上游资产由 [bootstrap.sh](scripts/bootstrap.sh) 按提交版本获取。按上游要求配置访问权限。
-
-```bash
-python -m pip install -r requirements-sim.txt
-bash scripts/bootstrap.sh --sim-only
-python weights/download.py onnx
-./scripts/pico_demo.sh --input /path/to/episode_000000.parquet
-```
-
-Parquet 需包含 50 Hz 的 `timestamp`、`teleop.smpl_joints`、`teleop.body_quat_w`、`teleop.left_wrist_joints` 和 `teleop.right_wrist_joints`。详见[特征转换](a3_smpl/pico.py)。指定 `--headless` 可关闭图形窗口。使用 `--record recordings/take.npz` 保存参考窗口和仿真轨迹，随后以 `--input recordings/take.npz` 重新推理回放。
-
-在 Ubuntu 24.04 x86-64 上接入 [XRoboToolkit](https://github.com/XR-Robotics/XRoboToolkit-Unity-Client) 时执行以下命令。安装脚本按需下载用户级 PC Service 与 SDK。
-
-```bash
-./scripts/install_pico.sh
-./scripts/pico_live.sh
-```
-
-PICO 4 Ultra 需配双手柄、两枚已校准的脚踝追踪器。头显连接同一局域网内的 PC Service，选择 Full Body 并打开 Send，站稳一秒。右手柄 B 重新标定。窗口左侧为人体骨架，右侧为仿真机器人。实录 SMPL 文件和模拟 XR 数据包已验证，实际佩戴的追踪精度与端到端时延待验证。
-
-控制频率为 50 Hz。输入包括当前及未来 9 帧参考和过去 10 帧仿真反馈，实时接收需要 180 ms 缓存。超过 100 ms 的断流会复位。每个策略步驱动 20 个 1 ms MuJoCo 物理步。策略原始输出必须经过关节映射、默认角和动作缩放及踝腰闭链求解。请勿直接用于电机控制。
 
 ## 训练与依赖
 
