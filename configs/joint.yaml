@@ -1,0 +1,6 @@
+# Differences from the complete AgiBot 089 environment. No pretrained weights.
+encoder_weights: {g1: 1.0, smpl: 1.0}
+loss_weights:
+  g1_recon: 0.01
+  g1_smpl_latent: 1.0
+  reencoded_smpl_g1_latent: 1.0

@@ -1,0 +1,396 @@
+{
+  "step": 32000,
+  "opset": 17,
+  "dtype": "float32",
+  "input_shape": [
+    "batch",
+    "width"
+  ],
+  "output_shape": [
+    "batch",
+    "output_width"
+  ],
+  "index_convention": "zero-based [start, end)",
+  "models": {
+    "encoder": {
+      "file": "model_step_032000_smpl_encoder.onnx",
+      "input": "smpl_obs",
+      "width": 840,
+      "output": "tokens",
+      "output_width": 64,
+      "sha256": "d4bc79d1694f5127a08d55ec23ea090f1f69e0864bd8f2de90a1d3154d4468f7"
+    },
+    "decoder": {
+      "file": "model_step_032000_decoder.onnx",
+      "input": "obs_dict",
+      "width": 994,
+      "output": "action",
+      "output_width": 29,
+      "sha256": "23124066c7fabf9e9a89ce5106534b4cbae82e4cb3d7e2549273775f7e905eae"
+    },
+    "kin": {
+      "file": "model_step_032000_kin_decoder.onnx",
+      "input": "tokens",
+      "width": 64,
+      "output": "reconstruction",
+      "output_width": 640,
+      "sha256": "9287f99d5a6dd9236a0a829593243dc0d02c8c2b2dd4786fe4cd2e9c970649d0"
+    },
+    "smpl": {
+      "file": "model_step_032000_smpl.onnx",
+      "input": "obs_dict",
+      "width": 1770,
+      "output": "action",
+      "output_width": 29,
+      "sha256": "8bbafffbdf89f4ef68731b7ad6130ffce0cfa58d722a47d91c657e3c64ac54ae"
+    }
+  },
+  "period_s": 0.02,
+  "future_frames": 10,
+  "history_frames": 10,
+  "smpl_obs": {
+    "time_order": "current to future, each feature block flattened independently",
+    "features": [
+      {
+        "name": "smpl_joints_multi_future_local_nonflat",
+        "slice": [
+          0,
+          720
+        ],
+        "shape": [
+          10,
+          24,
+          3
+        ]
+      },
+      {
+        "name": "smpl_root_ori_b_multi_future",
+        "slice": [
+          720,
+          780
+        ],
+        "shape": [
+          10,
+          3,
+          2
+        ]
+      },
+      {
+        "name": "joint_pos_multi_future_wrist_for_smpl",
+        "slice": [
+          780,
+          840
+        ],
+        "shape": [
+          10,
+          6
+        ],
+        "reference_indices": [
+          23,
+          24,
+          25,
+          26,
+          27,
+          28
+        ]
+      }
+    ],
+    "frame_offsets_s": [
+      0.0,
+      0.02,
+      0.04,
+      0.06,
+      0.08,
+      0.1,
+      0.12,
+      0.14,
+      0.16,
+      0.18
+    ],
+    "rotation_6d": "(R_pelvis.T @ R_ref)[:, :2] flattened in C order for each time step",
+    "wrist_order": [
+      "left_wrist_roll_joint",
+      "right_wrist_roll_joint",
+      "left_wrist_pitch_joint",
+      "right_wrist_pitch_joint",
+      "left_wrist_yaw_joint",
+      "right_wrist_yaw_joint"
+    ],
+    "joints": "24 SMPL joints in source order, rotated into the respective reference root frame, meters",
+    "layout": "Flatten each feature independently in C order then concatenate on axis 1"
+  },
+  "tokens": {
+    "shape_before_flatten": [
+      2,
+      32
+    ],
+    "fsq_levels": 32,
+    "quantized_step": 0.0625
+  },
+  "actor_obs": {
+    "time_order": "oldest to most recent within each feature block",
+    "features": [
+      {
+        "name": "base_ang_vel",
+        "slice": [
+          0,
+          30
+        ],
+        "shape": [
+          10,
+          3
+        ]
+      },
+      {
+        "name": "joint_pos_rel",
+        "slice": [
+          30,
+          320
+        ],
+        "shape": [
+          10,
+          29
+        ]
+      },
+      {
+        "name": "joint_vel_rel",
+        "slice": [
+          320,
+          610
+        ],
+        "shape": [
+          10,
+          29
+        ]
+      },
+      {
+        "name": "last_action",
+        "slice": [
+          610,
+          900
+        ],
+        "shape": [
+          10,
+          29
+        ]
+      },
+      {
+        "name": "gravity_dir",
+        "slice": [
+          900,
+          930
+        ],
+        "shape": [
+          10,
+          3
+        ]
+      }
+    ],
+    "joint_order": [
+      "left_hip_pitch_joint",
+      "right_hip_pitch_joint",
+      "waist_yaw_joint",
+      "left_hip_roll_joint",
+      "right_hip_roll_joint",
+      "waist_roll_joint",
+      "left_hip_yaw_joint",
+      "right_hip_yaw_joint",
+      "waist_pitch_joint",
+      "left_knee_joint",
+      "right_knee_joint",
+      "left_shoulder_pitch_joint",
+      "right_shoulder_pitch_joint",
+      "left_ankle_pitch_joint",
+      "right_ankle_pitch_joint",
+      "left_shoulder_roll_joint",
+      "right_shoulder_roll_joint",
+      "left_ankle_roll_joint",
+      "right_ankle_roll_joint",
+      "left_shoulder_yaw_joint",
+      "right_shoulder_yaw_joint",
+      "left_elbow_joint",
+      "right_elbow_joint",
+      "left_wrist_roll_joint",
+      "right_wrist_roll_joint",
+      "left_wrist_pitch_joint",
+      "right_wrist_pitch_joint",
+      "left_wrist_yaw_joint",
+      "right_wrist_yaw_joint"
+    ],
+    "default_joint_pos_rad": [
+      -0.1311,
+      -0.1311,
+      0.0,
+      0.0056,
+      -0.0056,
+      0.0,
+      -0.0348,
+      0.0348,
+      0.0,
+      0.2468,
+      0.2468,
+      0.3,
+      0.3,
+      -0.1204,
+      -0.1204,
+      0.12,
+      -0.12,
+      -0.0078,
+      0.0078,
+      0.0,
+      0.0,
+      0.8,
+      0.8,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "default_joint_vel_rad_s": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "joint_pos_rel": "joint_pos_rad - default_joint_pos_rad",
+    "joint_vel_rel": "joint_vel_rad_s - default_joint_vel_rad_s",
+    "base_ang_vel": "base frame, rad/s",
+    "gravity_dir": "world down unit vector expressed in the pelvis frame",
+    "last_action": "previous raw action, before offsets or scaling"
+  },
+  "decoder_input": [
+    [
+      "tokens",
+      0,
+      64
+    ],
+    [
+      "actor_obs",
+      64,
+      994
+    ]
+  ],
+  "smpl_combined_input": [
+    [
+      "smpl_obs",
+      0,
+      840
+    ],
+    [
+      "actor_obs",
+      840,
+      1770
+    ]
+  ],
+  "action": {
+    "description": "deterministic policy output before simulator action scaling, offsets or clipping",
+    "joint_order": [
+      "left_hip_pitch_joint",
+      "right_hip_pitch_joint",
+      "waist_yaw_joint",
+      "left_hip_roll_joint",
+      "right_hip_roll_joint",
+      "waist_roll_joint",
+      "left_hip_yaw_joint",
+      "right_hip_yaw_joint",
+      "waist_pitch_joint",
+      "left_knee_joint",
+      "right_knee_joint",
+      "left_shoulder_pitch_joint",
+      "right_shoulder_pitch_joint",
+      "left_ankle_pitch_joint",
+      "right_ankle_pitch_joint",
+      "left_shoulder_roll_joint",
+      "right_shoulder_roll_joint",
+      "left_ankle_roll_joint",
+      "right_ankle_roll_joint",
+      "left_shoulder_yaw_joint",
+      "right_shoulder_yaw_joint",
+      "left_elbow_joint",
+      "right_elbow_joint",
+      "left_wrist_roll_joint",
+      "right_wrist_roll_joint",
+      "left_wrist_pitch_joint",
+      "right_wrist_pitch_joint",
+      "left_wrist_yaw_joint",
+      "right_wrist_yaw_joint"
+    ]
+  },
+  "reference_joint_order": [
+    "left_hip_pitch_joint",
+    "right_hip_pitch_joint",
+    "waist_yaw_joint",
+    "left_hip_roll_joint",
+    "right_hip_roll_joint",
+    "waist_roll_joint",
+    "left_hip_yaw_joint",
+    "right_hip_yaw_joint",
+    "waist_pitch_joint",
+    "left_knee_joint",
+    "right_knee_joint",
+    "left_shoulder_pitch_joint",
+    "right_shoulder_pitch_joint",
+    "left_ankle_pitch_joint",
+    "right_ankle_pitch_joint",
+    "left_shoulder_roll_joint",
+    "right_shoulder_roll_joint",
+    "left_ankle_roll_joint",
+    "right_ankle_roll_joint",
+    "left_shoulder_yaw_joint",
+    "right_shoulder_yaw_joint",
+    "left_elbow_joint",
+    "right_elbow_joint",
+    "left_wrist_roll_joint",
+    "right_wrist_roll_joint",
+    "left_wrist_pitch_joint",
+    "right_wrist_pitch_joint",
+    "left_wrist_yaw_joint",
+    "right_wrist_yaw_joint"
+  ],
+  "kin_output": {
+    "shape_before_flatten": [
+      10,
+      64
+    ],
+    "per_frame": [
+      [
+        "command_multi_future_nonflat",
+        0,
+        58
+      ],
+      [
+        "motion_anchor_ori_b_mf_nonflat",
+        58,
+        64
+      ]
+    ],
+    "reference_step_s": 0.1
+  }
+}

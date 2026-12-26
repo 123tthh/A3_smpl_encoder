@@ -1,0 +1,132 @@
+{
+  "reference": "PyTorch 2.7.0 CUDA FP32, TF32 off, batch 32",
+  "scope": "Same-input comparison, 15292 frames. The public fixtures are synthetic. No recorded motion frames are included.",
+  "runs": [
+    {
+      "device": "CPUExecutionProvider",
+      "ort": "1.29.0",
+      "batch": 256,
+      "results": {
+        "encoder": {
+          "max_abs": 0.0625,
+          "mae": 6.386100575464294e-08,
+          "atol": 0,
+          "outside": 1,
+          "frames": 15292
+        },
+        "decoder_same_tokens": {
+          "max_abs": 1.1444091796875e-05,
+          "mae": 5.150562307474681e-07,
+          "atol": 0.0001,
+          "outside": 0,
+          "frames": 15292
+        },
+        "kin_same_tokens": {
+          "max_abs": 5.53131103515625e-05,
+          "mae": 5.837952405707637e-07,
+          "atol": 0.0001,
+          "outside": 0,
+          "frames": 15292
+        },
+        "smpl": {
+          "max_abs": 0.038102030754089355,
+          "mae": 1.0555427224652084e-06,
+          "atol": 0.0001,
+          "outside": 1,
+          "frames": 15292
+        },
+        "split_vs_combined": {
+          "max_abs": 0.0,
+          "mae": 0.0,
+          "atol": 0.0001,
+          "outside": 0,
+          "frames": 15292
+        }
+      }
+    },
+    {
+      "device": "CUDAExecutionProvider",
+      "ort": "1.26.0",
+      "batch": 32,
+      "results": {
+        "encoder": {
+          "max_abs": 0.0625,
+          "mae": 1.277220115092859e-07,
+          "atol": 0,
+          "outside": 2,
+          "frames": 15292
+        },
+        "decoder_same_tokens": {
+          "max_abs": 4.76837158203125e-06,
+          "mae": 3.485261409700281e-07,
+          "atol": 0.0001,
+          "outside": 0,
+          "frames": 15292
+        },
+        "kin_same_tokens": {
+          "max_abs": 5.14984130859375e-05,
+          "mae": 3.986551000822932e-07,
+          "atol": 0.0001,
+          "outside": 0,
+          "frames": 15292
+        },
+        "smpl": {
+          "max_abs": 0.04020732641220093,
+          "mae": 1.5543641486995324e-06,
+          "atol": 0.0001,
+          "outside": 2,
+          "frames": 15292
+        },
+        "split_vs_combined": {
+          "max_abs": 0.0,
+          "mae": 0.0,
+          "atol": 0.0001,
+          "outside": 0,
+          "frames": 15292
+        }
+      }
+    },
+    {
+      "device": "CUDAExecutionProvider",
+      "ort": "1.26.0",
+      "batch": 1,
+      "results": {
+        "encoder": {
+          "max_abs": 0.0625,
+          "mae": 6.386100575464294e-08,
+          "atol": 0,
+          "outside": 1,
+          "frames": 15292
+        },
+        "decoder_same_tokens": {
+          "max_abs": 1.049041748046875e-05,
+          "mae": 4.7397932790029423e-07,
+          "atol": 0.0001,
+          "outside": 0,
+          "frames": 15292
+        },
+        "kin_same_tokens": {
+          "max_abs": 4.291534423828125e-05,
+          "mae": 4.2817503481785377e-07,
+          "atol": 0.0001,
+          "outside": 0,
+          "frames": 15292
+        },
+        "smpl": {
+          "max_abs": 0.04020726680755615,
+          "mae": 1.139313912988978e-06,
+          "atol": 0.0001,
+          "outside": 1,
+          "frames": 15292
+        },
+        "split_vs_combined": {
+          "max_abs": 0.0,
+          "mae": 0.0,
+          "atol": 0.0001,
+          "outside": 0,
+          "frames": 15292
+        }
+      }
+    }
+  ]
+}
