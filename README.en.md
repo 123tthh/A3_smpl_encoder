@@ -1,6 +1,6 @@
 # A3 Ultra · SMPL Encoder
 
-[简体中文](README.md) · **English**
+[简体中文](README.md) · **English** · [MIT-NC · Non-commercial use only](LICENSE)
 
 Track SMPL human motion with a 29-dimensional action policy for A3 Ultra. The **step 32,000** ONNX policy runs in a **50 Hz** closed loop in MuJoCo. Replay recorded motion or connect a PICO 4 Ultra for full-body input.
 
@@ -125,3 +125,7 @@ python weights/export_models.py weights/models/a3_step_032000_policy.pt tmp/expo
 - [Retargeting](scripts/retarget.sh) uses [NVIDIA soma-retargeter](https://github.com/NVIDIA/soma-retargeter). The [training script](scripts/train.sh) builds on [AgibotTech/sonic_for_a3](https://github.com/AgibotTech/sonic_for_a3) and [Isaac Lab](https://github.com/isaac-sim/IsaacLab). The [configuration generator](a3_smpl/configure.py) integrates this project with those dependencies.
 - Install upstream training dependencies separately. Run `bash scripts/bootstrap.sh` to fetch source and assets. Set `ISAAC_PYTHON` and `SOMA_PYTHON` to the respective interpreters. The generator adjusts cache and lock directories in the local third-party checkouts. Once you have paired robot and human motion libraries, run `bash scripts/train.sh preflight data/library`.
 - Use the [joint training configuration](configs/joint.yaml) to train from scratch. The [step 32,000 snapshot](configs/step_032000.yaml) records the network and training hyperparameters with relative paths. Historical diagnostics may need separate checkpoints, batch manifests or logs.
+
+## License
+
+The project's original code, documentation and PyTorch and ONNX weights are available for non-commercial use under the [MIT-NC license](LICENSE). Keep the copyright notice and full license when sharing copies or substantial portions, including modifications. Commercial use requires prior written permission from the copyright holder. Third-party code, datasets, models and assets retain their own terms.

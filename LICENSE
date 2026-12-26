@@ -1,0 +1,32 @@
+MIT Non-Commercial License (MIT-NC)
+SPDX-License-Identifier: LicenseRef-MIT-NC
+
+Copyright (c) 2026 123tthh
+
+This project-specific license covers the project's original software,
+documentation, and model weights, including the project's PyTorch and
+ONNX releases, to the extent the copyright holder can license them.
+Third-party code, datasets, models, and other assets remain subject to
+their own terms.
+
+Anyone who obtains a copy of the covered material may, free of charge,
+use, copy, modify, merge, publish, distribute, and sublicense it for
+non-commercial purposes only, subject to the following conditions.
+
+1. Keep the copyright notice and this entire license with every copy
+   or substantial portion of the covered material, including modified
+   copies. Any sublicense must preserve these conditions.
+
+2. Commercial use of the covered material, in whole or in part, whether
+   modified or unmodified, requires separate prior written permission
+   from the copyright holder. Commercial use means use primarily intended
+   to obtain a commercial advantage or monetary compensation. Examples
+   include selling copies, integrating the material into a commercial
+   product, or offering inference with the weights as a paid service.
+
+The material is provided as is. To the extent permitted by law, the
+authors and copyright holders disclaim all express and implied warranties,
+including merchantability, fitness for a particular purpose, and
+non-infringement. They accept no liability for claims, damages, or other
+losses arising from use of or dealings with the material, whether based on
+contract, tort, or any other legal theory.

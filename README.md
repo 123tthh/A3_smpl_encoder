@@ -1,6 +1,6 @@
 # A3 Ultra · SMPL Encoder
 
-**简体中文** · [English](README.en.md)
+**简体中文** · [English](README.en.md) · [MIT-NC · 仅限非商业使用](LICENSE)
 
 将 SMPL 人体动作转换为 A3 Ultra 的 29 维策略动作。第 **32,000** 轮 ONNX 策略以 **50 Hz** 在 MuJoCo 中闭环运行，支持回放已录制的动作，也可接入 PICO 4 Ultra 全身追踪。
 
@@ -125,3 +125,7 @@ python weights/export_models.py weights/models/a3_step_032000_policy.pt tmp/expo
 - [重定向](scripts/retarget.sh)使用 [NVIDIA soma-retargeter](https://github.com/NVIDIA/soma-retargeter)。[训练入口](scripts/train.sh)基于 [AgibotTech/sonic_for_a3](https://github.com/AgibotTech/sonic_for_a3) 和 [Isaac Lab](https://github.com/isaac-sim/IsaacLab)。本项目独立维护的代码通过 [配置生成器](a3_smpl/configure.py)接入这些依赖。
 - 训练环境需要另行安装上游训练依赖。执行 `bash scripts/bootstrap.sh` 获取源码及资产。用 `ISAAC_PYTHON` 和 `SOMA_PYTHON` 指定对应解释器。配置生成器会调整本仓库第三方副本的缓存和锁目录。准备好配对的机器人和人体动作库后，可先运行 `bash scripts/train.sh preflight data/library`。
 - [联合训练配置](configs/joint.yaml)用于从头训练。[32k 训练配置快照](configs/step_032000.yaml)用于核对网络和训练超参数，已改为相对路径。历史实验诊断脚本可能需要独立的检查点、批次清单或日志。
+
+## 许可证
+
+本项目的原创代码、文档及 PyTorch 和 ONNX 模型权重采用 [MIT-NC 许可](LICENSE)，仅限非商业使用。分发副本或实质性部分时，须保留版权声明和完整许可文本，修改版同样适用。商业使用须事先取得版权所有者的书面许可。第三方代码、数据集、模型及资产仍适用各自的许可条款。

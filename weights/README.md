@@ -1,6 +1,6 @@
 # A3 · SMPL ONNX 推理接口
 
-**简体中文** · [English](README.en.md) · [仓库首页](../README.md) · [PICO 与 MuJoCo](../docs/pico.md)
+**简体中文** · [English](README.en.md) · [仓库首页](../README.md) · [PICO 与 MuJoCo](../docs/pico.md) · [MIT-NC · 仅限非商业使用](../LICENSE)
 
 第 32,000 轮，ONNX opset 17。所有模型均为单输入、单输出，使用二维 `float32` 数组，批次大小 `B` 可变。只需要 29 维动作时，加载 **`models/model_step_032000_smpl.onnx`** 即可。模型参数均在各自的 ONNX 文件中。
 
