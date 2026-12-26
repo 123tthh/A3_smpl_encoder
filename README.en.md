@@ -1,6 +1,6 @@
 # A3 Ultra · SMPL Encoder
 
-[简体中文](README.md) · **English** · [MIT-NC · Non-commercial use only](LICENSE)
+[简体中文](README.md) · **English** · [MIT + NO CLAUDE (MITNC-1.0)](LICENSE)
 
 Track SMPL human motion with a 29-dimensional action policy for A3 Ultra. The **step 32,000** ONNX policy runs in a **50 Hz** closed loop in MuJoCo. Replay recorded motion or connect a PICO 4 Ultra for full-body input.
 
@@ -128,4 +128,6 @@ python weights/export_models.py weights/models/a3_step_032000_policy.pt tmp/expo
 
 ## License
 
-The project's original code, documentation and PyTorch and ONNX weights are available for non-commercial use under the [MIT-NC license](LICENSE). Keep the copyright notice and full license when sharing copies or substantial portions, including modifications. Commercial use requires prior written permission from the copyright holder. Third-party code, datasets, models and assets retain their own terms.
+The project's original code, documentation and PyTorch and ONNX weights are licensed under [MIT + NO CLAUDE (MITNC-1.0)](LICENSE). Section 2 excludes Anthropic, PBC, its affiliates and the other parties defined there. All other users may use, modify, distribute and sell the work subject to the license terms.
+
+Include the copyright notice, permission notice and Section 2 in all copies or substantial portions. Section 2 continues to apply to redistributions, sublicenses and derivative works. Third-party code, datasets, models and assets retain their own terms.

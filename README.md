@@ -1,6 +1,6 @@
 # A3 Ultra · SMPL Encoder
 
-**简体中文** · [English](README.en.md) · [MIT-NC · 仅限非商业使用](LICENSE)
+**简体中文** · [English](README.en.md) · [MIT + NO CLAUDE (MITNC-1.0)](LICENSE)
 
 将 SMPL 人体动作转换为 A3 Ultra 的 29 维策略动作。第 **32,000** 轮 ONNX 策略以 **50 Hz** 在 MuJoCo 中闭环运行，支持回放已录制的动作，也可接入 PICO 4 Ultra 全身追踪。
 
@@ -128,4 +128,6 @@ python weights/export_models.py weights/models/a3_step_032000_policy.pt tmp/expo
 
 ## 许可证
 
-本项目的原创代码、文档及 PyTorch 和 ONNX 模型权重采用 [MIT-NC 许可](LICENSE)，仅限非商业使用。分发副本或实质性部分时，须保留版权声明和完整许可文本，修改版同样适用。商业使用须事先取得版权所有者的书面许可。第三方代码、数据集、模型及资产仍适用各自的许可条款。
+本项目的原创代码、文档及 PyTorch 和 ONNX 权重采用 [MIT + NO CLAUDE（MITNC-1.0）](LICENSE)。第 2 条所列的排除方（包括 Anthropic, PBC 及其关联方）不获授权。其他使用者可按许可条款使用、修改、分发和商用。
+
+分发副本或实质性部分时，须保留版权声明、许可声明和第 2 条。再分发、再许可及衍生作品仍须遵守第 2 条。第三方代码、数据集、模型及资产仍适用各自的许可。

@@ -1,6 +1,6 @@
 # A3 · SMPL ONNX interface
 
-[简体中文](README.md) · **English** · [Project home](../README.en.md) · [PICO and MuJoCo](../docs/pico.en.md) · [MIT-NC · Non-commercial use only](../LICENSE)
+[简体中文](README.md) · **English** · [Project home](../README.en.md) · [PICO and MuJoCo](../docs/pico.en.md) · [MIT + NO CLAUDE (MITNC-1.0)](../LICENSE)
 
 Step 32,000 uses ONNX opset 17. Each model contains its own parameters and takes one rank-two `float32` tensor, returning one rank-two `float32` tensor. The batch size `B` is dynamic. For the 29-dimensional action alone, load **`models/model_step_032000_smpl.onnx`**.
 
