@@ -16,13 +16,26 @@ checkout_vendor() {
         elif [[ "$name" == sonic_for_a3 ]]; then
             git -C "$dest" sparse-checkout set --no-cone '/gear_sonic/' '/train_a3_089.sh' '/legal/' '/LICENSE*' '/.gitattributes'
         fi
-        git -C "$dest" checkout --detach FETCH_HEAD
+        if [[ "$name" == sonic_for_a3 ]]; then
+            # Resolve LFS during the sparse checkout. A separate LFS pull can
+            # materialize every missing blob in a partial clone on older clients.
+            GIT_LFS_SKIP_SMUDGE=0 git -C "$dest" -c lfs.fetchinclude="$include" \
+                -c lfs.fetchexclude= -c filter.lfs.process="git-lfs filter-process" \
+                -c filter.lfs.required=true checkout --detach FETCH_HEAD
+        else
+            git -C "$dest" checkout --detach FETCH_HEAD
+        fi
     fi
     if [[ ! -e "$dest/.git" || $(git -C "$dest" rev-parse HEAD) != "$revision" ]]; then
         echo "Check $dest manually. This installer does not overwrite existing copies." >&2
         exit 1
     fi
-    if [[ -n "$include" ]]; then
+    if [[ "$name" == sonic_for_a3 ]]; then
+        if grep -rIl '^version https://git-lfs.github.com/spec/v1' "$dest/gear_sonic/data" | grep .; then
+            echo "Missing LFS assets. Run git -C $dest lfs pull --include='$include'." >&2
+            exit 1
+        fi
+    elif [[ -n "$include" ]]; then
         git -C "$dest" lfs pull --include="$include" --exclude=""
     fi
 }
