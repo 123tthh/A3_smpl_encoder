@@ -2,8 +2,8 @@
 # Ubuntu 24.04 x86-64, per-user installation. No sudo or system service.
 set -euo pipefail
 base="$HOME/.local/share/a3-pico"
-py="${A3_PYTHON:-$(command -v python3)}"
-if [[ ! -x "$py" ]]; then py=python3; fi
+cd "$(dirname "$0")/.."
+source scripts/pico_env.sh
 mkdir -p "$base"
 work="$(mktemp -d "$base/setup.XXXXXX")"
 trap 'rm -rf -- "$work"' EXIT

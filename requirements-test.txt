@@ -1,0 +1,7 @@
+pytest>=8
+joblib
+PyYAML
+requests
+pandas>=2.1,<3
+# Tests and log analysis
+matplotlib>=3.8

@@ -16,15 +16,30 @@ Track SMPL human motion with a 29-dimensional action policy for A3 Ultra. The **
 | [Left-arm reach and turn](https://github.com/123tthh/A3_smpl_encoder/releases/download/step-032000/A3_32000_smpl_basket.mp4) | MuJoCo · SMPL alongside A3 | 15 s | 960 × 640 |
 | [Right-hand reach](https://github.com/123tthh/A3_smpl_encoder/releases/download/step-032000/A3_32000_smpl_toy.mp4) | MuJoCo · SMPL alongside A3 | 17 s | 960 × 640 |
 
-All three videos use prerecorded motion references and the **089 rigid-foot model** in simulation. Live tracking with a person wearing the PICO and deployment on a physical robot remain unverified.
+The three videos use prerecorded references. A separate live session used a PICO 4 Ultra, both controllers, two ankle trackers and a waist tracker. The demo controls the **089 rigid-foot model** in MuJoCo. Personal captures stay local. Physical robot deployment remains untested.
 
-## Quick start · Check the ONNX models
+## Deploy MuJoCo and PICO
+
+On Linux x86-64, install Python 3.11 with venv, Git LFS, g++, Eigen 3 and a graphics driver. These commands create a local `.venv`, fetch pinned upstream assets and four ONNX models, verify the weights and run 300 closed-loop steps.
+
+```bash
+git clone https://github.com/123tthh/A3_smpl_encoder.git
+cd A3_smpl_encoder
+./scripts/deploy.sh
+./scripts/pico_demo.sh --example
+```
+
+On Ubuntu 24.04 x86-64, use `./scripts/deploy.sh --pico` to include the headset integration. Start `./scripts/pico_live.sh`, then use `./scripts/pico_live.sh --status` in another terminal to inspect the existing receiver. See [calibration, local address lookup, recording and analysis](docs/pico.en.md).
+
+## Check ONNX without a simulator
 
 Use Python 3.11 to run the checks on a CPU. The downloader fetches the models from GitHub Releases and verifies the SHA-256 of each file.
 
 ```bash
 git clone https://github.com/123tthh/A3_smpl_encoder.git
 cd A3_smpl_encoder
+python3.11 -m venv .venv
+source .venv/bin/activate
 python -m pip install numpy onnxruntime
 python weights/download.py onnx
 python weights/check_onnx.py --batch 1
@@ -39,17 +54,7 @@ Both checks should end with `PASS`. The script compares ONNX outputs against PyT
 
 The left panel shows the recorded SMPL reference. Teal marks the person’s left side and orange marks the right. On the right, the policy drives A3 Ultra using the reference motion and feedback from the simulated robot at each step.
 
-### Run without a headset or dataset
-
-On Linux, install Git LFS, g++, Eigen 3 and a graphics driver. Set up access to the upstream assets before running [bootstrap.sh](scripts/bootstrap.sh), which fetches pinned revisions.
-
-```bash
-export A3_PYTHON="$(command -v python)"
-python -m pip install -r requirements-sim.txt
-bash scripts/bootstrap.sh --sim-only
-python weights/download.py onnx
-./scripts/pico_demo.sh --example
-```
+### Standalone example
 
 The synthetic skeleton raises its left arm, right arm and both arms over six seconds. The ONNX policy drives the simulated robot for 300 steps. For a terminal-only check, append `--headless`. See [setup, calibration, recording and troubleshooting](docs/pico.en.md).
 
@@ -76,11 +81,11 @@ After setting up the simulator above, run these commands on Ubuntu 24.04 x86-64.
 ./scripts/pico_live.sh
 ```
 
-1. Put on the headset and use both controllers and two calibrated ankle trackers.
+1. Pair and calibrate both ankle trackers. For an optional third waist tracker, select the wearing position and recalibrate. Use both controllers.
 2. In the headset, connect to the PC Service on the same local network. Select **Full Body** and enable **Send**.
 3. Stand still for one second to calibrate. Press **B** on the right controller to recalibrate.
 
-Tests covered recorded SMPL files and simulated XR packets. Tracking accuracy and end-to-end latency with a headset wearer still need to be measured.
+The launcher hides network addresses by default. For manual PC Service setup run `./scripts/pico_live.sh --pc-address` and enter the headset LAN address at the prompt. The result appears only on the controlling terminal. Keep it out of screenshots.
 
 ### Policy inputs and timing
 

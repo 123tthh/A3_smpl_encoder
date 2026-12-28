@@ -1,6 +1,8 @@
 """Launch PICO -> SMPL -> ONNX -> 089 MuJoCo, or replay the same policy inputs."""
 
 import argparse
+import contextlib
+import io
 import json
 import subprocess
 import time
@@ -10,6 +12,7 @@ from pathlib import Path
 import mujoco as mj
 import numpy as np
 
+from . import pico_session
 from .pico import DATA, DT, MAX_GAP, episode, parquet, validate, windows
 from .pico_live import PERIOD_NS, BodyStream, read_body
 from .pico_sim import Simulation
@@ -21,7 +24,7 @@ def output(path):
     if p.is_relative_to(DATA.resolve()):
         raise ValueError("The source data tree is read-only")
     if p.exists():
-        raise FileExistsError(f"Refusing to overwrite {p}")
+        raise FileExistsError("Refusing to overwrite an existing output")
     p.parent.mkdir(parents=True, exist_ok=True)
     return p
 
@@ -161,7 +164,10 @@ class Video:
 
 
 def main():
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(
+        description=__doc__,
+        epilog="Use scripts/pico_demo.sh --analyze TAKE.npz [--plot FILE.png] to compare recorded poses.",
+    )
     source = parser.add_mutually_exclusive_group()
     source.add_argument(
         "--live", action="store_true", help="Read local XRoboToolkit SDK"
@@ -199,18 +205,35 @@ def main():
         args.headless = True
     if args.frames is not None and args.frames <= 0:
         parser.error("--frames must be positive")
-    targets = [output(p) for p in (args.record, args.video, args.summary) if p]
-    if len(set(targets)) != len(targets):
-        parser.error("Output filenames must differ")
+    targets = set()
+    for key in ("record", "summary", "video"):
+        path = getattr(args, key)
+        if path is not None:
+            path = output(path)
+            if path in targets:
+                parser.error("Output filenames must differ")
+            targets.add(path)
+            setattr(args, key, path)
+    if args.live:
+        with pico_session.receiver(), pico_session.quiet_native_sdk():
+            run(args)
+    else:
+        run(args)
+
+
+def run(args):
     live = viewer = video = None
     if args.live:
         source_name = "XRoboToolkit"
     elif args.example:
         source_name = "Synthetic arm raises"
     else:
-        source_name = str(
-            args.input or episode("skill2" if args.task == "toy" else "skill3")
+        path = (
+            args.input.expanduser()
+            if args.input
+            else episode("skill2" if args.task == "toy" else "skill3")
         )
+        source_name = "Parquet" if path.suffix == ".parquet" else "NPZ"
     print(f"A3 Ultra 089 | ONNX 32000 CPU | {source_name}")
     sim = Simulation()
     m, d = sim.model, sim.data
@@ -239,9 +262,15 @@ def main():
             viewer.opt.geomgroup[3:] = 0
             viewer.sync()
         if args.live:
-            import xrobotoolkit_sdk as sdk
+            try:
+                import xrobotoolkit_sdk as sdk
+            except ImportError:
+                raise SystemExit(
+                    "Install the PICO SDK with ./scripts/install_pico.sh"
+                ) from None
 
-            live = Live(sdk)
+            with contextlib.redirect_stdout(io.StringIO()):
+                live = Live(sdk)
             sdk.init()
             stack.callback(sdk.close)
             print(
@@ -250,9 +279,11 @@ def main():
         elif args.example:
             from .pico_example import example_rows
 
-            iterator = reference_frames(example_rows())
+            # The upstream FK helper prints its absolute asset path on initialization.
+            with contextlib.redirect_stdout(io.StringIO()):
+                iterator = reference_frames(example_rows())
         else:
-            iterator = stack.enter_context(closing(replay(Path(source_name))))
+            iterator = stack.enter_context(closing(replay(path)))
         start = deadline = time.monotonic()
         next_report = next_draw = 0
         shown = None
@@ -329,6 +360,9 @@ def main():
                     break
                 if live:
                     if now >= next_report:
+                        pico_session.publish(
+                            live.status, live.body_count, len(costs), live.drops
+                        )
                         print(
                             f"{status} | body {live.body_count} | frames {len(costs)} | gaps/errors {live.drops}"
                         )
@@ -358,7 +392,7 @@ def main():
                         receive_ns=np.array([p[1] for p in raw], np.int64),
                         xr_pose=np.array([p[2] for p in raw]).reshape(-1, 24, 7),
                     )
-                print(f"Saved {args.record}")
+                print("Saved reference recording")
     if not costs:
         raise SystemExit(
             "No policy frames. Check PC Service, Full Body, Send and calibration."

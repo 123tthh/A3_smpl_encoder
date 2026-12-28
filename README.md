@@ -16,15 +16,30 @@
 | [左臂前伸与转身](https://github.com/123tthh/A3_smpl_encoder/releases/download/step-032000/A3_32000_smpl_basket.mp4) | MuJoCo · SMPL 与 A3 对照 | 15 秒 | 960 × 640 |
 | [右手前伸](https://github.com/123tthh/A3_smpl_encoder/releases/download/step-032000/A3_32000_smpl_toy.mp4) | MuJoCo · SMPL 与 A3 对照 | 17 秒 | 960 × 640 |
 
-三段视频均使用离线动作参考，展示 **089 刚性脚模型**的仿真结果。PICO 实时佩戴效果和实体机器人运行效果尚未验证。
+这三段视频都使用离线参考动作。我们还用 PICO 4 Ultra、双手柄、双脚踝追踪器和腰部追踪器完成了实时佩戴演示。演示仅控制 MuJoCo 中的 **089 刚性脚模型**。个人实录保存在本地。未进行实体机器人测试。
 
-## 快速验证 ONNX
+## 部署 MuJoCo 与 PICO
+
+在 Linux x86-64 上准备 Python 3.11（含 venv）、Git LFS、g++、Eigen 3 和图形驱动。以下命令会在仓库内创建 `.venv`，获取指定版本的上游资产和四个 ONNX 模型，校验权重并运行 300 帧闭环示例。
+
+```bash
+git clone https://github.com/123tthh/A3_smpl_encoder.git
+cd A3_smpl_encoder
+./scripts/deploy.sh
+./scripts/pico_demo.sh --example
+```
+
+在 Ubuntu 24.04 x86-64 上接入头显时，可将安装命令换为 `./scripts/deploy.sh --pico`，然后运行 `./scripts/pico_live.sh`。在另一终端使用 `./scripts/pico_live.sh --status`，无需启动第二个 SDK 客户端。详见[佩戴、地址查询、录制与分析](docs/pico.md)。
+
+## 仅验证 ONNX（无需仿真）
 
 使用 Python 3.11 即可在 CPU 上验证。下载脚本从 GitHub Releases 获取模型，逐个核对 SHA-256。
 
 ```bash
 git clone https://github.com/123tthh/A3_smpl_encoder.git
 cd A3_smpl_encoder
+python3.11 -m venv .venv
+source .venv/bin/activate
 python -m pip install numpy onnxruntime
 python weights/download.py onnx
 python weights/check_onnx.py --batch 1
@@ -39,17 +54,7 @@ python weights/check_onnx.py --batch 32
 
 左侧是录制的 SMPL 参考骨架，青色表示人体左侧，橙色表示右侧。右侧是 A3 Ultra，策略根据参考动作和机器人的仿真反馈逐步计算动作。
 
-### 运行独立示例（无需头显和采集数据）
-
-在 Linux 上准备 Git LFS、g++、Eigen 3 和图形驱动。[bootstrap.sh](scripts/bootstrap.sh) 会按指定提交获取上游资产，请先配置上游要求的访问权限。
-
-```bash
-export A3_PYTHON="$(command -v python)"
-python -m pip install -r requirements-sim.txt
-bash scripts/bootstrap.sh --sim-only
-python weights/download.py onnx
-./scripts/pico_demo.sh --example
-```
+### 独立示例
 
 合成骨架在 6 秒内依次举起左臂、右臂和双臂，ONNX 策略闭环驱动仿真机器人 300 步。无桌面时可加 `--headless`。详见[环境配置、标定、录制与排障](docs/pico.md)。
 
@@ -76,11 +81,11 @@ Parquet 需包含 50 Hz 的 `timestamp`、`teleop.smpl_joints`、`teleop.body_qu
 ./scripts/pico_live.sh
 ```
 
-1. 戴好头显，使用双手柄和两枚已校准的脚踝追踪器。
+1. 配对并校准两枚脚踝追踪器。使用第三枚腰部追踪器时，同时设置佩戴位置并重新校准。准备好双手柄。
 2. 在头显中连接同一局域网内的 PC Service，选择 **Full Body**，打开 **Send**。
 3. 站稳一秒完成初始标定。需要重新标定时，按右手柄 **B** 键。
 
-已用实录 SMPL 文件和模拟 XR 数据包测试。实际佩戴时的追踪精度与端到端时延仍待测量。
+启动器默认隐藏网络地址。需要手动填写 PC Service 时，在电脑上执行 `./scripts/pico_live.sh --pc-address`，按提示输入头显的局域网地址。返回的电脑地址只在当前终端显示。请勿在截图中分享。
 
 ### 策略输入与时序
 

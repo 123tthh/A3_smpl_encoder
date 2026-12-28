@@ -1,0 +1,7 @@
+numpy==1.26.4
+scipy==1.15.3
+onnxruntime==1.29.0
+mujoco==3.7.0
+pyarrow==25.0.1
+pyzmq==27.3.0
+torch==2.7.0+cpu
